@@ -1,14 +1,16 @@
 # Driver Registration Application
 
-A full-stack web application for driver registration with document validation using OpenAI APIs.
+A full-stack web application for driver registration with document validation and fake detection using HichMN Document Validation API.
 
 ## Features
 
 - **Driver Onboarding Form**: React-based form with client-side validation
 - **File Upload**: Secure document upload (License and Insurance documents)
 - **Database Storage**: SQLite database to store registration records
-- **Automated Validation**: Hourly cron job that validates registrations from the last 60 minutes using OpenAI APIs
-- **Document Validation**: Checks if names match documents and validates expiry dates
+- **Automated Validation**: Hourly cron job that validates registrations using HichMN API
+- **Fake Document Detection**: AI-powered detection of fraudulent documents
+- **Visual Dashboard**: Color-coded badges showing verification status
+- **Confidence Scores**: Display validation confidence levels (0-100%)
 
 ## Tech Stack
 
@@ -16,7 +18,7 @@ A full-stack web application for driver registration with document validation us
 - **Backend**: Node.js + Express
 - **Database**: SQLite
 - **File Storage**: Local filesystem
-- **Validation**: OpenAI GPT-4 Vision API
+- **Validation**: HichMN Document Validation API (AI-powered fake detection)
 - **Scheduling**: node-cron
 
 ## Project Structure
@@ -47,7 +49,7 @@ signup/
 
 - Node.js (v14 or higher)
 - npm or yarn
-- OpenAI API Key (for document validation)
+- HichMN API Key (for document validation and fake detection)
 
 ## Installation
 
@@ -73,10 +75,11 @@ signup/
    copy .env.example .env
    ```
    
-   Edit `backend/.env` and add your OpenAI API key:
+   Edit `backend/.env` and add your HichMN API key:
    ```
    PORT=5000
-   OPENAI_API_KEY=your_openai_api_key_here
+   HICHM_API_URL=https://document-validation-hichmnapi-test.hichappet.com
+   HICHM_API_KEY=your_hichm_api_key_here
    ```
 
 ## Running the Application
@@ -134,6 +137,9 @@ npm start
 - `POST /api/register` - Submit driver registration
 - `GET /api/registrations` - Get all registrations (for testing/admin)
 - `GET /api/health` - Health check endpoint
+- `POST /api/validate-now` - Manually trigger validation
+- `GET /api/test-hichm` - Test HichMN API connection
+- `GET /api/files/:type/:filename` - View uploaded documents
 
 ## Validation Process
 
@@ -141,10 +147,20 @@ The cron job runs every hour and:
 1. Fetches all registrations from the last 60 minutes with status "pending"
 2. For each registration:
    - Reads the license and insurance documents
-   - Sends them to OpenAI GPT-4 Vision API for validation
-   - Checks if the driver's name appears in the documents
-   - Validates that expiry dates match
-   - Updates the database with validation status ("validated" or "failed")
+   - Sends them to HichMN Document Validation API
+   - Detects if documents are fake/fraudulent
+   - Validates document authenticity and expiry dates
+   - Calculates confidence scores
+   - Updates the database with validation status and fake detection results
+
+## Visual Indicators
+
+The Admin View displays clear verification status:
+- **✓ Verified** (Green badge) - Document is authentic
+- **❌ FAKE** (Red pulsing badge) - Document is fraudulent
+- **? Unknown** (Gray badge) - Validation incomplete
+- **⏳ Pending** (Yellow text) - Awaiting validation
+- **Confidence Score** - Shows validation confidence (0-100%)
 
 ## Database Schema
 
@@ -157,6 +173,9 @@ The `drivers` table contains:
 - `validated_at` - Validation timestamp
 - `validation_status` - "pending", "validated", or "failed"
 - `validation_notes` - Notes from validation process
+- `license_is_fake` - 0 (verified), 1 (fake), NULL (unknown)
+- `insurance_is_fake` - 0 (verified), 1 (fake), NULL (unknown)
+- `validation_confidence` - Confidence score (0.0 to 1.0)
 
 ## File Storage
 
@@ -168,10 +187,23 @@ Files are named with a unique timestamp and random number to prevent conflicts.
 
 ## Notes
 
-- The OpenAI API key is required for document validation. Without it, the cron job will skip validation but registrations will still be stored.
+- The HichMN API key is required for document validation and fake detection. Without it, the cron job will skip validation but registrations will still be stored.
 - File size limit: 10MB per document
 - Supported file types: JPEG, PNG, PDF
 - The cron job runs at the top of every hour (e.g., 1:00, 2:00, 3:00)
+- Fake documents are highlighted with red pulsing badges in the Admin View
+
+## Testing the API
+
+Test HichMN API connection:
+```bash
+curl http://localhost:5000/api/test-hichm
+```
+
+Manually trigger validation:
+```bash
+curl -X POST http://localhost:5000/api/validate-now
+```
 
 ## Viewing Database Entries
 
@@ -182,14 +214,22 @@ There are multiple ways to check your database:
 3. **SQLite CLI**: Use `sqlite3 backend/database.sqlite` and run SQL queries
 4. **GUI Tools**: Use DB Browser for SQLite or VS Code SQLite extensions
 
-See `DATABASE_VIEWING.md` for detailed instructions and SQL query examples.
+See `QUICK_START.md` for detailed instructions.
 
 ## Troubleshooting
 
 1. **Port already in use**: Change the PORT in `backend/.env` or kill the process using the port
-2. **OpenAI API errors**: Check your API key and ensure you have credits/quota
+2. **HichMN API errors**: Check your API key and ensure it's valid
 3. **File upload fails**: Check that `backend/uploads/` directories exist and have write permissions
 4. **Database errors**: Ensure SQLite is properly installed and the database file can be created
+5. **API connection fails**: Test with `http://localhost:5000/api/test-hichm`
+
+## Documentation
+
+- **README.md** (this file) - Main project documentation
+- **QUICK_START.md** - Quick setup guide (5 minutes)
+- **API_CONFIGURATION_GUIDE.md** - Detailed API configuration steps
+- **HICHM_API_INTEGRATION.md** - Complete integration guide
 
 ## Development
 

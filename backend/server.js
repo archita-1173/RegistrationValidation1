@@ -6,7 +6,8 @@ const path = require('path');
 const fs = require('fs-extra');
 const db = require('./database');
 const cron = require('node-cron');
-const { validateRegistrations } = require('./validation');
+// Use HichMN validation instead of OpenAI
+const { validateRegistrations, testHichMNConnection } = require('./hichmnValidation');
 
 // Handle uncaught errors
 process.on('uncaughtException', (err) => {
@@ -167,53 +168,30 @@ app.post('/api/validate-now', async (req, res) => {
   }
 });
 
-// Test OpenAI API connection
-app.get('/api/test-openai', async (req, res) => {
+// Test HichMN API connection
+app.get('/api/test-hichm', async (req, res) => {
   try {
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(400).json({ 
-        error: 'OpenAI API key not configured',
-        message: 'Please set OPENAI_API_KEY in your .env file'
+    const result = await testHichMNConnection();
+    
+    if (result.success) {
+      res.json({
+        success: true,
+        message: result.message,
+        data: result.data
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: result.message,
+        error: result.error
       });
     }
-
-    const OpenAI = require('openai');
-    const openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    });
-
-    // Simple test call to verify API key works
-    const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
-      messages: [
-        {
-          role: 'user',
-          content: 'Say "OpenAI API is working" if you can read this.'
-        }
-      ],
-      max_tokens: 20
-    });
-
-    res.json({
-      success: true,
-      message: 'OpenAI API is working correctly!',
-      response: response.choices[0].message.content,
-      model: response.model
-    });
   } catch (error) {
-    console.error('OpenAI test error:', error);
-    let errorMessage = error.message;
-    if (error.response) {
-      errorMessage = `API Error: ${error.response.status} - ${error.response.statusText}`;
-      if (error.response.data && error.response.data.error) {
-        errorMessage += ` - ${error.response.data.error.message || JSON.stringify(error.response.data.error)}`;
-      }
-    }
+    console.error('HichMN test error:', error);
     res.status(500).json({
       success: false,
-      error: 'OpenAI API test failed',
-      message: errorMessage,
-      hint: 'Check your API key, billing status, and network connection'
+      error: 'HichMN API test failed',
+      message: error.message
     });
   }
 });
@@ -237,7 +215,8 @@ app.listen(PORT, (err) => {
   }
   
   console.log(`✓ Server running on port ${PORT}`);
-  console.log(`✓ OpenAI API Key: ${process.env.OPENAI_API_KEY ? 'Configured' : 'NOT CONFIGURED - Please set OPENAI_API_KEY in .env'}`);
+  console.log(`✓ HichMN API URL: ${process.env.HICHM_API_URL || 'https://document-validation-hichmnapi-test.hichappet.com'}`);
+  console.log(`✓ HichMN API Key: ${process.env.HICHM_API_KEY ? 'Configured' : 'NOT CONFIGURED - Please set HICHM_API_KEY in .env'}`);
   console.log(`✓ Cron job scheduled: Every 1 hour`);
   
   // Start the cron job

@@ -121,6 +121,7 @@ function AdminView() {
                 <th>License Expiry</th>
                 <th>Insurance Expiry</th>
                 <th>Status</th>
+                <th>Document Verification</th>
                 <th>Documents</th>
                 <th>Created At</th>
                 <th>Validated At</th>
@@ -171,6 +172,41 @@ function AdminView() {
                       <span className={'status-badge ' + getStatusBadgeClass(reg.validation_status)}>
                         {reg.validation_status || 'pending'}
                       </span>
+                    </td>
+                    <td>
+                      <div className="verification-status">
+                        {reg.validation_status === 'pending' ? (
+                          <span className="verification-pending">⏳ Pending</span>
+                        ) : (
+                          <>
+                            <div className="doc-verification">
+                              <strong>License:</strong>{' '}
+                              {reg.license_is_fake === 1 ? (
+                                <span className="fake-badge">❌ FAKE</span>
+                              ) : reg.license_is_fake === 0 ? (
+                                <span className="verified-badge">✓ Verified</span>
+                              ) : (
+                                <span className="unknown-badge">? Unknown</span>
+                              )}
+                            </div>
+                            <div className="doc-verification">
+                              <strong>Insurance:</strong>{' '}
+                              {reg.insurance_is_fake === 1 ? (
+                                <span className="fake-badge">❌ FAKE</span>
+                              ) : reg.insurance_is_fake === 0 ? (
+                                <span className="verified-badge">✓ Verified</span>
+                              ) : (
+                                <span className="unknown-badge">? Unknown</span>
+                              )}
+                            </div>
+                            {reg.validation_confidence && (
+                              <div className="confidence-score">
+                                Confidence: {(reg.validation_confidence * 100).toFixed(1)}%
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </td>
                     <td>
                       <div className="document-links">
