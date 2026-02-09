@@ -272,6 +272,14 @@
   font-style: italic;
 }
 
+.extracted-info {
+  font-size: 0.75rem;
+  color: #555;
+  margin-top: 2px;
+  padding-left: 76px;
+  font-family: 'Courier New', monospace;
+}
+
 /* Pulse animation for fake documents */
 @keyframes pulse-red {
   0%, 100% {
@@ -289,4 +297,101 @@
 
 .registrations-table tbody tr:has(.fake-badge):hover {
   background-color: #ffe5e5;
+}
+
+/* Missing Data Details Styles */
+.missing-data-row {
+  background-color: #fff9f9 !important;
+  border-left: 4px solid #dc3545;
+}
+
+.missing-data-row:hover {
+  background-color: #fff0f0 !important;
+}
+
+.missing-data-details {
+  padding: 20px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.missing-data-details h4 {
+  color: #721c24;
+  margin: 0 0 15px 0;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.missing-data-tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.missing-data-section {
+  background: white;
+  padding: 15px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.missing-data-section h5 {
+  color: #495057;
+  margin: 0 0 12px 0;
+  font-size: 0.95rem;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.missing-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.missing-data-table thead {
+  background: #f8f9fa;
+}
+
+.missing-data-table th {
+  padding: 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.missing-data-table td {
+  padding: 8px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.missing-data-table tbody tr.valid-row {
+  background-color: #f0f9f0;
+}
+
+.missing-data-table tbody tr.invalid-row {
+  background-color: #fff5f5;
+}
+
+.missing-data-table tbody tr.valid-row:hover {
+  background-color: #e6f4e6;
+}
+
+.missing-data-table tbody tr.invalid-row:hover {
+  background-color: #ffe5e5;
+}
+
+.missing-data-table tbody tr td:last-child {
+  font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+  .missing-data-tables {
+    grid-template-columns: 1fr;
+  }
 }

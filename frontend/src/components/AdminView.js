@@ -161,7 +161,8 @@ function AdminView() {
                   : null;
                 
                 return (
-                  <tr key={reg.id}>
+                  <React.Fragment key={reg.id}>
+                  <tr>
                     <td>{reg.id}</td>
                     <td>{reg.first_name} {reg.last_name}</td>
                     <td>{reg.email}</td>
@@ -188,6 +189,16 @@ function AdminView() {
                               ) : (
                                 <span className="unknown-badge">? Unknown</span>
                               )}
+                              {reg.extracted_license_name && (
+                                <div className="extracted-info">
+                                  Name: {reg.extracted_license_name}
+                                </div>
+                              )}
+                              {reg.extracted_license_dob && (
+                                <div className="extracted-info">
+                                  DOB: {new Date(reg.extracted_license_dob).toLocaleDateString()}
+                                </div>
+                              )}
                             </div>
                             <div className="doc-verification">
                               <strong>Insurance:</strong>{' '}
@@ -197,6 +208,16 @@ function AdminView() {
                                 <span className="verified-badge">✓ Verified</span>
                               ) : (
                                 <span className="unknown-badge">? Unknown</span>
+                              )}
+                              {reg.extracted_insurance_vin && (
+                                <div className="extracted-info">
+                                  VIN: {reg.extracted_insurance_vin}
+                                </div>
+                              )}
+                              {reg.extracted_insurance_mileage && (
+                                <div className="extracted-info">
+                                  Mileage: {reg.extracted_insurance_mileage.toLocaleString()} mi
+                                </div>
                               )}
                             </div>
                             {reg.validation_confidence && (
@@ -241,6 +262,94 @@ function AdminView() {
                       {reg.validation_notes || '-'}
                     </td>
                   </tr>
+                  {/* Show detailed missing data row if validation failed */}
+                  {reg.validation_status === 'failed' && (
+                    <tr className="missing-data-row">
+                      <td colSpan="12">
+                        <div className="missing-data-details">
+                          <h4>❌ Validation Failed - Missing/Invalid Data:</h4>
+                          <div className="missing-data-tables">
+                            {/* License Missing Data */}
+                            <div className="missing-data-section">
+                              <h5>📄 License Document Issues:</h5>
+                              <table className="missing-data-table">
+                                <thead>
+                                  <tr>
+                                    <th>Field</th>
+                                    <th>Expected</th>
+                                    <th>Extracted</th>
+                                    <th>Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr className={reg.extracted_license_name ? 'valid-row' : 'invalid-row'}>
+                                    <td>Full Name</td>
+                                    <td>{reg.first_name} {reg.last_name}</td>
+                                    <td>{reg.extracted_license_name || '❌ MISSING'}</td>
+                                    <td>{reg.extracted_license_name_match === 'Exact' ? '✓ Match' : reg.extracted_license_name_match === 'Potential' ? '⚠ Partial' : '❌ No Match'}</td>
+                                  </tr>
+                                  <tr className={reg.extracted_license_dob ? 'valid-row' : 'invalid-row'}>
+                                    <td>Date of Birth</td>
+                                    <td>Required</td>
+                                    <td>{reg.extracted_license_dob ? new Date(reg.extracted_license_dob).toLocaleDateString() : '❌ MISSING'}</td>
+                                    <td>{reg.extracted_license_age_valid ? '✓ Age 18+' : '❌ Under 18'}</td>
+                                  </tr>
+                                  <tr className={reg.extracted_license_issue_date ? 'valid-row' : 'invalid-row'}>
+                                    <td>Issue Date</td>
+                                    <td>Required (>1 year ago)</td>
+                                    <td>{reg.extracted_license_issue_date ? new Date(reg.extracted_license_issue_date).toLocaleDateString() : '❌ MISSING'}</td>
+                                    <td>{reg.extracted_license_issue_valid ? '✓ Valid' : '❌ Too Recent'}</td>
+                                  </tr>
+                                  <tr className={reg.extracted_license_expiry_date ? 'valid-row' : 'invalid-row'}>
+                                    <td>Expiration Date</td>
+                                    <td>Required (not expired)</td>
+                                    <td>{reg.extracted_license_expiry_date ? new Date(reg.extracted_license_expiry_date).toLocaleDateString() : '❌ MISSING'}</td>
+                                    <td>{reg.extracted_license_not_expired ? '✓ Valid' : '❌ Expired'}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            
+                            {/* Insurance Missing Data */}
+                            <div className="missing-data-section">
+                              <h5>🚗 Insurance Document Issues:</h5>
+                              <table className="missing-data-table">
+                                <thead>
+                                  <tr>
+                                    <th>Field</th>
+                                    <th>Expected</th>
+                                    <th>Extracted</th>
+                                    <th>Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr className={reg.extracted_insurance_vin ? 'valid-row' : 'invalid-row'}>
+                                    <td>VIN Number</td>
+                                    <td>Required</td>
+                                    <td>{reg.extracted_insurance_vin || '❌ MISSING'}</td>
+                                    <td>{reg.extracted_insurance_vin ? '✓ Found' : '❌ Not Found'}</td>
+                                  </tr>
+                                  <tr className={reg.extracted_insurance_expiry_date ? 'valid-row' : 'invalid-row'}>
+                                    <td>Expiration Date</td>
+                                    <td>Required (not expired)</td>
+                                    <td>{reg.extracted_insurance_expiry_date ? new Date(reg.extracted_insurance_expiry_date).toLocaleDateString() : '❌ MISSING'}</td>
+                                    <td>{reg.extracted_insurance_expired ? '❌ Expired' : '✓ Valid'}</td>
+                                  </tr>
+                                  <tr className={reg.extracted_insurance_mileage !== null ? 'valid-row' : 'invalid-row'}>
+                                    <td>Mileage</td>
+                                    <td>{'< 200,000 miles'}</td>
+                                    <td>{reg.extracted_insurance_mileage ? reg.extracted_insurance_mileage.toLocaleString() + ' mi' : '❌ MISSING'}</td>
+                                    <td>{reg.extracted_insurance_mileage_valid ? '✓ Valid' : '❌ Too High'}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
                 );
               })}
             </tbody>

@@ -22,26 +22,49 @@ db.serialize(() => {
     validation_notes TEXT,
     license_is_fake INTEGER DEFAULT NULL,
     insurance_is_fake INTEGER DEFAULT NULL,
-    validation_confidence REAL DEFAULT NULL
+    validation_confidence REAL DEFAULT NULL,
+    extracted_license_name TEXT,
+    extracted_license_dob TEXT,
+    extracted_license_issue_date TEXT,
+    extracted_license_expiry_date TEXT,
+    extracted_license_name_match TEXT,
+    extracted_license_age_valid INTEGER,
+    extracted_license_issue_valid INTEGER,
+    extracted_license_not_expired INTEGER,
+    extracted_insurance_vin TEXT,
+    extracted_insurance_expiry_date TEXT,
+    extracted_insurance_mileage INTEGER,
+    extracted_insurance_expired INTEGER,
+    extracted_insurance_mileage_valid INTEGER
   )`);
   
   // Add new columns if they don't exist (for existing databases)
-  db.run(`ALTER TABLE drivers ADD COLUMN license_is_fake INTEGER DEFAULT NULL`, (err) => {
-    if (err && !err.message.includes('duplicate column')) {
-      console.error('Error adding license_is_fake column:', err);
-    }
-  });
+  const newColumns = [
+    'license_is_fake INTEGER DEFAULT NULL',
+    'insurance_is_fake INTEGER DEFAULT NULL',
+    'validation_confidence REAL DEFAULT NULL',
+    'extracted_license_name TEXT',
+    'extracted_license_dob TEXT',
+    'extracted_license_issue_date TEXT',
+    'extracted_license_expiry_date TEXT',
+    'extracted_license_name_match TEXT',
+    'extracted_license_age_valid INTEGER',
+    'extracted_license_issue_valid INTEGER',
+    'extracted_license_not_expired INTEGER',
+    'extracted_insurance_vin TEXT',
+    'extracted_insurance_expiry_date TEXT',
+    'extracted_insurance_mileage INTEGER',
+    'extracted_insurance_expired INTEGER',
+    'extracted_insurance_mileage_valid INTEGER'
+  ];
   
-  db.run(`ALTER TABLE drivers ADD COLUMN insurance_is_fake INTEGER DEFAULT NULL`, (err) => {
-    if (err && !err.message.includes('duplicate column')) {
-      console.error('Error adding insurance_is_fake column:', err);
-    }
-  });
-  
-  db.run(`ALTER TABLE drivers ADD COLUMN validation_confidence REAL DEFAULT NULL`, (err) => {
-    if (err && !err.message.includes('duplicate column')) {
-      console.error('Error adding validation_confidence column:', err);
-    }
+  newColumns.forEach(column => {
+    const columnName = column.split(' ')[0];
+    db.run(`ALTER TABLE drivers ADD COLUMN ${column}`, (err) => {
+      if (err && !err.message.includes('duplicate column')) {
+        console.error(`Error adding ${columnName} column:`, err);
+      }
+    });
   });
 });
 
