@@ -33,6 +33,16 @@
   border-color: transparent;
 }
 
+.nav-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-link:hover {
+  color: #667eea;
+}
+
 .container {
   background: white;
   border-radius: 12px;

@@ -325,6 +325,28 @@
   gap: 8px;
 }
 
+.missing-data-details h4.missing-data-subtitle {
+  margin-top: 16px;
+}
+
+.failure-reasons-block {
+  background: #fff;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.failure-reasons-text {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #721c24;
+}
+
 .missing-data-tables {
   display: grid;
   grid-template-columns: 1fr 1fr;

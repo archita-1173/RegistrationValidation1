@@ -3,6 +3,8 @@ import './App.css';
 import DriverRegistrationForm from './components/DriverRegistrationForm';
 import AdminView from './components/AdminView';
 
+const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+
 function App() {
   const [view, setView] = useState('register'); // 'register' or 'admin'
 
@@ -21,6 +23,14 @@ function App() {
         >
           View Registrations
         </button>
+        <a
+          href={`${API_BASE}/api/docs`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="nav-button nav-link"
+        >
+          API Docs
+        </a>
       </nav>
       
       {view === 'register' ? (

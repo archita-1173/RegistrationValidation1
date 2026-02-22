@@ -267,7 +267,13 @@ function AdminView() {
                     <tr className="missing-data-row">
                       <td colSpan="12">
                         <div className="missing-data-details">
-                          <h4>❌ Validation Failed - Missing/Invalid Data:</h4>
+                          <h4>❌ Validation Failed - Why this document failed:</h4>
+                          {reg.validation_notes && (
+                            <div className="failure-reasons-block" title="Reasons from OpenAI and schema check">
+                              <pre className="failure-reasons-text">{reg.validation_notes}</pre>
+                            </div>
+                          )}
+                          <h4 className="missing-data-subtitle">Missing/Invalid fields (schema check):</h4>
                           <div className="missing-data-tables">
                             {/* License Missing Data */}
                             <div className="missing-data-section">

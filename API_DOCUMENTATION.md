@@ -23,13 +23,15 @@ No authentication required for local development.
 ```json
 {
   "driverName": "John Doe",
-  "imageUrl": "https://example.com/driving-license.jpg"
+  "imageUrl": "https://example.com/driving-license.jpg",
+  "expectedExpiryDate": "2025-12-31"
 }
 ```
 
 **Request Parameters:**
-- `driverName` (string, required): Expected driver name to match against the license
-- `imageUrl` (string, required): Public URL of the driving license image
+- `driverName` (string, required): Expected driver name; extracted name from the document is checked against this parameter
+- `imageUrl` (string, required): Public URL of the driving license image, or a base64 data URL (e.g. `data:image/jpeg;base64,...`)
+- `expectedExpiryDate` (string, optional): Expected license expiry (YYYY-MM-DD); document expiry is checked against this parameter
 
 **Success Response (200 OK):**
 ```json
@@ -40,6 +42,10 @@ No authentication required for local development.
     "isAgeOverMinRequired": true,
     "isIssueDateOverOneYear": true,
     "isNotExpired": true,
+    "parameterChecks": {
+      "nameMatchesExpected": true,
+      "expiryMatchesExpected": true
+    },
     "extractedData": {
       "isImageOfDrivingLicense": true,
       "fullNameFromImage": "John Doe",
@@ -52,6 +58,8 @@ No authentication required for local development.
   }
 }
 ```
+
+**Parameter checks:** The API extracts data from the document and verifies it against the supplied parameters. `parameterChecks` indicates whether the document matches what was submitted: `nameMatchesExpected` (name on document vs `driverName`), `expiryMatchesExpected` (document expiry vs `expectedExpiryDate` if provided).
 
 **Error Response (400 Bad Request):**
 ```json
@@ -87,14 +95,16 @@ No authentication required for local development.
 {
   "imageUrl": "https://example.com/insurance.jpg",
   "ownerName": "John Doe",
-  "vinNumber": "1HGCM82633A123456"
+  "vinNumber": "1HGCM82633A123456",
+  "expectedExpiryDate": "2024-12-31"
 }
 ```
 
 **Request Parameters:**
-- `imageUrl` (string, required): Public URL of the insurance document image
+- `imageUrl` (string, required): Public URL of the insurance document image, or a base64 data URL (e.g. `data:image/jpeg;base64,...`)
 - `ownerName` (string, optional): Expected owner name
-- `vinNumber` (string, optional): Expected VIN number
+- `vinNumber` (string, optional): Expected VIN; extracted VIN from the document is checked against this parameter
+- `expectedExpiryDate` (string, optional): Expected insurance expiry (YYYY-MM-DD); document expiry is checked against this parameter
 
 **Success Response (200 OK):**
 ```json
@@ -102,6 +112,10 @@ No authentication required for local development.
   "isValid": true,
   "details": {
     "isExpired": false,
+    "parameterChecks": {
+      "vinMatchesExpected": true,
+      "expiryMatchesExpected": true
+    },
     "extractedData": {
       "isImageOfVehicleInspectionReport": true,
       "vin": "1HGCM82633A123456",
@@ -113,6 +127,8 @@ No authentication required for local development.
   }
 }
 ```
+
+**Parameter checks:** The API extracts data from the document and verifies it against the supplied parameters. `parameterChecks` indicates whether the document matches: `vinMatchesExpected` (document VIN vs `vinNumber` if provided), `expiryMatchesExpected` (document expiry vs `expectedExpiryDate` if provided).
 
 **Error Response (400 Bad Request):**
 ```json
@@ -229,7 +245,25 @@ GET /api/files/licenses/licenseDoc-1234567890-123456789.png
 
 ---
 
-### 6. Manual Validation Trigger
+### 6. Get Validation Stats
+
+**Endpoint:** `GET /api/stats`
+
+**Description:** Get counts of registrations by validation status.
+
+**Success Response (200 OK):**
+```json
+{
+  "total": 10,
+  "pending": 2,
+  "validated": 6,
+  "failed": 2
+}
+```
+
+---
+
+### 7. Manual Validation Trigger
 
 **Endpoint:** `POST /api/validate-now`
 
@@ -244,7 +278,7 @@ GET /api/files/licenses/licenseDoc-1234567890-123456789.png
 
 ---
 
-### 7. Health Check
+### 8. Health Check
 
 **Endpoint:** `GET /api/health`
 
@@ -261,14 +295,14 @@ GET /api/files/licenses/licenseDoc-1234567890-123456789.png
 
 ## Automatic Validation
 
-The system includes a cron job that runs **every 10 seconds** to automatically validate pending registrations.
+The system includes a cron job that runs **every 1 second** (for testing; adjust for production) to automatically validate pending registrations.
 
 **Validation Process:**
 1. Fetches all registrations with `validation_status = 'pending'`
 2. For each registration:
-   - Converts local file paths to accessible URLs
-   - Calls OpenAI Vision API to extract data from license image
-   - Calls OpenAI Vision API to extract data from insurance image
+   - Reads uploaded document files from disk and sends them to OpenAI as base64 (so the API analyzes the actual uploaded content)
+   - Calls OpenAI Vision API to extract and validate data from the license image
+   - Calls OpenAI Vision API to extract and validate data from the insurance image
    - Validates extracted data against requirements
    - Updates database with:
      - Validation status (validated/failed)
@@ -325,7 +359,7 @@ When a document is rejected, the `validation_notes` field contains detailed reas
 
 ### Environment Variables
 
-Create a `.env` file in the backend directory:
+Create a `.env` file in the project root (or backend directory):
 
 ```env
 PORT=5000
@@ -404,8 +438,8 @@ curl -X POST http://localhost:5000/api/validate-now
 
 ## Notes
 
-- The OpenAI Vision API requires public URLs for images
-- Local file paths are converted to `http://localhost:5000/api/files/...` URLs
-- The cron job runs every 10 seconds for testing (adjust for production)
-- All extracted data is stored in the database for audit purposes
-- Validation confidence is 0.95 for valid documents, 0.3 for invalid
+- **Image input:** Validator endpoints accept either a public image URL or a base64 data URL (`data:image/jpeg;base64,...`). For registrations, uploaded files are read from disk and sent to OpenAI as base64 so validation uses the actual uploaded content.
+- **API Documentation:** Served at `GET /api/docs` (HTML) and `GET /api/docs.json` (raw markdown + baseUrl). Open from the app nav or at `http://localhost:5000/api/docs`.
+- The cron job runs every 1 second for testing (adjust for production).
+- All extracted data is stored in the database for audit purposes.
+- Validation confidence is 0.95 for valid documents, 0.3 for invalid.
